@@ -1,5 +1,5 @@
 # Netlify configuration for Untangle / ADHD Playbook
-# Static site — no build step needed (JSX is transpiled in-browser via Babel).
+# Static site, no build step on Netlify. The bundle is compiled locally (tools/build.mjs) and committed.
 
 [build]
   publish = "."
@@ -42,17 +42,26 @@
 # Headers
 # ---------------------------------------------------------------------------
 
-# CSS / JSX: browsers re-check on each page load (cheap 304s via Netlify ETags),
-# so every deploy shows up straight away.
+# The bundle and the two stylesheets: every page links to them with ?v=<content hash>
+# (stamped by tools/build.mjs), so a change always has a new address. Browsers can keep
+# them for a year and skip the re-check on every page turn.
 [[headers]]
-  for = "/*.js"
+  for = "/playbook.bundle.js"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/*.css"
+  for = "/playbook.css"
   [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/playbook-pages.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Any other CSS / JS gets Netlify's default (browsers re-check on each load), so no rule is
+# needed. Separate rules for the same file can be merged, which would muddle Cache-Control.
 
 [[headers]]
   for = "/*.jsx"

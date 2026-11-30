@@ -854,9 +854,9 @@ img { max-width: 100%; height: auto; }
 .pb-page.back:has(.cover-hero), .pb-page:has(.cover-hero) { animation: none !important; transform: none !important; }
 .route-compare-strip, .route-compare-strip .rc-row span { font-family: var(--display); }
 
-/* Page-to-page: no entrance fade (each page is a fresh load), smooth cross-fade where supported */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+/* Page-to-page: no entrance fade and no cross-fade. Each page is a fresh load and the browser
+   keeps the old page on screen until the new one is ready, so a cross-fade only showed the
+   old page ghosting behind the new one. */
 .pb-page, .pb-page.back { animation: none !important; }
 html { background: var(--bg, #F4EFE6); }
 

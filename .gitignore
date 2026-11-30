@@ -13,3 +13,6 @@ Thumbs.db
 
 # Netlify local
 .netlify/
+
+# Build tools
+tools/node_modules/

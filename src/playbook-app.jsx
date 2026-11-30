@@ -174,26 +174,37 @@ function App() {
     localStorage.removeItem("untangle-theme");
   }, [theme]);
 
-  // Remember last position + mark visited + estimate read time; moving to another page loads its own file
+  // Remember last position + mark visited; moving to another page loads its own file.
+  // Chrome prepares the next page in the background (see the prefetch below), so wait until
+  // the page is actually shown, or the next page would be saved as read before it's opened.
   useEffect(() => {
-    if (idx > 0) localStorage.setItem("untangle-last-page", String(idx + 1));
-    window.scrollTo({ top: 0 });
-    setVisited(v => {
-      if (v.has(idx)) return v;
-      const next2 = new Set(v); next2.add(idx);
-      localStorage.setItem("untangle-visited", JSON.stringify([...next2]));
-      return next2;
-    });
-    const t = setTimeout(() => {
-      const el = document.querySelector(".pb-page");
-      const words = el ? el.textContent.trim().split(/\s+/).filter(Boolean).length : 0;
-      setReadMins(Math.max(1, Math.round(words / 200)));
-    }, 60);
-    return () => clearTimeout(t);
+    const record = () => {
+      if (idx > 0) localStorage.setItem("untangle-last-page", String(idx + 1));
+      window.scrollTo({ top: 0 });
+      setVisited(v => {
+        if (v.has(idx)) return v;
+        const next2 = new Set(v); next2.add(idx);
+        localStorage.setItem("untangle-visited", JSON.stringify([...next2]));
+        return next2;
+      });
+    };
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", record, { once: true });
+      return () => document.removeEventListener("prerenderingchange", record);
+    }
+    record();
+  }, [idx]);
+  // Estimate read time before the first paint, so the label in the top bar doesn't pop in afterwards
+  React.useLayoutEffect(() => {
+    const el = document.querySelector(".pb-page");
+    const words = el ? el.textContent.trim().split(/\s+/).filter(Boolean).length : 0;
+    setReadMins(Math.max(1, Math.round(words / 200)));
   }, [idx]);
 
-  // Text size (scales reading area only, not chrome)
-  useEffect(() => {
+  // Text size (scales reading area only, not chrome). The zoom itself is in playbook.css, keyed
+  // on data-textsize, which a small script in each page's head also sets before the first paint.
+  React.useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-textsize", textSize);
     localStorage.setItem("untangle-textsize", textSize);
   }, [textSize]);
 
@@ -302,7 +313,8 @@ function App() {
   }
 
   const page = PAGES[Math.max(0, Math.min(PAGES.length - 1, idx))] || PAGES[0];
-  React.useEffect(() => {
+  // Number the page title before the first paint, so the unnumbered title never flashes up
+  React.useLayoutEffect(() => {
     if (idx === 0) return;
     const el = document.querySelector('.pb-page .ph h2, .pb-page .ph h1') || document.querySelector('.pb-page h2, .pb-page h1');
     if (!el) return;
@@ -327,11 +339,6 @@ function App() {
     { name: "cool", label: "Cool", swatch: "#2C5FCC" },
     { name: "contrast", label: "Contrast", swatch: "#000" },
     { name: "dark", label: "Dark", swatch: "#FF6F4D" },
-  ];
-  const textSizes = [
-    { name: "sm", label: "Small", zoom: 0.9 },
-    { name: "md", label: "Default", zoom: 1 },
-    { name: "lg", label: "Large", zoom: 1.18 },
   ];
   const savedPages = [...saved].sort((a,b) => a-b).filter(i => PAGES[i]).map(i => ({ ...PAGES[i], idx: i })).filter(p => p.title);
 
@@ -364,7 +371,7 @@ function App() {
         <div className="pb-progress"><div style={{ width: `${pct}%` }}></div></div>
       </header>
 
-      <main className="pb-stage" id="pb-main" style={{zoom: textSizes.find(t => t.name === textSize).zoom}}>
+      <main className="pb-stage" id="pb-main">
         <div key={idx} style={{"--ch": chapter.color}} className={`pb-page ${direction === "back" ? "back" : ""} ${idx === 0 ? "pb-page-cover" : ""} ${idx > 0 && PAGES[idx - 1] && PAGES[idx - 1].ch !== page.ch ? "pb-first" : ""} ${READING_PAGES.includes(SLUGS[idx]) ? "pb-reading" : ""}`}>
           {page.render(ctx)}
           {PAGE_NOTES[SLUGS[idx]] && <p className="pb-page-note">{PAGE_NOTES[SLUGS[idx]]}</p>}

@@ -1,0 +1,11 @@
+{
+  "name": "untangle-tools",
+  "private": true,
+  "description": "Build tools for the Untangle site. Not deployed as a build step: the outputs are committed.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

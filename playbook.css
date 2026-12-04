@@ -349,6 +349,8 @@ a.pb-nav-btn { text-decoration: none; }
 .pb-byline { max-width: var(--maxw); margin: 40px auto 0; font-size: 14px; line-height: 1.6; color: var(--muted); border-top: 1px solid var(--line-soft); padding-top: 16px; }
 .pb-byline a { color: var(--ink-2); }
 .pb-signup-wrap { margin-top: 32px; }
+/* On the cover the photo and its dark overlay are fixed behind the page; keep the sign-up above them */
+.pb-page-cover .pb-signup-wrap { position: relative; z-index: 2; }
 
 a.pb-drawer-page { text-decoration: none; color: inherit; }
 .pbn-hide { display: none !important; }

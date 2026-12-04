@@ -18,9 +18,6 @@
 .pb-page .home .home-h { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 0 0 18px; }
 .home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .home-route { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 196px; background: var(--paper); border: 1px solid #0E1A1F14; border-radius: 16px; padding: 24px 24px 22px; color: var(--ink); text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
-/* Optional photo at the top of each card (COVER_CARD_PHOTOS in playbook-content-3.jsx) */
-.home-route-img { display: block; width: calc(100% + 48px); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; margin: -24px -24px 12px; }
-.home-routes.with-photos .home-route { min-height: 0; }
 .pb-page .home .home-route h3 { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 0; }
 .pb-page .home .home-route p { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 0; }
 .home-route-go { margin-top: auto; padding-top: 10px; font-weight: 700; color: var(--accent); }
@@ -74,8 +71,7 @@
   .pb-page .home .home-h { font-size: 25px; }
   .home-routes { grid-template-columns: 1fr; gap: 12px; }
   .home-route { min-height: 0; padding: 20px; }
-  .home-route-img { width: calc(100% + 40px); margin: -20px -20px 12px; }
-  .pb-page .home .home-route h3 { font-size: 20px; }
+    .pb-page .home .home-route h3 { font-size: 20px; }
   .home-route-btns .btn { width: 100%; justify-content: center; }
   .home-trust { flex-direction: column; align-items: flex-start; gap: 8px; }
   .home-trust-note { margin-left: 0; }
@@ -358,34 +354,6 @@
 }
 
 
-/* SIGNUP CARD (Brevo) */
-.signup-card {
-  margin: 56px 0 24px;
-  max-width: none;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: 22px;
-  padding: 22px 40px;
-  text-align: left;
-}
-.signup-card .eyebrow { color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.signup-card h3 { font-size: 32px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 10px; font-weight: 600; }
-.signup-card p { color: #d8d4cb; font-size: 16px; line-height: 1.55; margin-top: 12px; }
-.signup-form { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-.signup-form input {
-  flex: 1; min-width: 220px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.18);
-  color: var(--bg);
-  border-radius: 12px;
-  padding: 14px 18px;
-  font-size: 16px;
-  font-family: var(--font);
-}
-.signup-form input::placeholder { color: rgba(255,255,255,0.4); }
-.signup-form input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.signup-form button { white-space: nowrap; }
-.signup-small { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 16px; }
 
 
 /* === RIGHT TO CHOOSE LETTER GENERATOR === */
@@ -724,11 +692,6 @@
   /* Iframes/embeds stay in box */
   iframe { max-width: 100%; }
 
-  /* Signup card */
-  .signup-card { padding: 28px 22px !important; margin: 32px 0 16px !important; }
-  .signup-form { flex-direction: column; align-items: stretch; }
-  .signup-form input { min-width: 0; }
-  .signup-form button { width: 100%; }
 
   /* Pod art height balance */
   .pod-art { aspect-ratio: 1.5 / 1 !important; }
@@ -800,10 +763,6 @@ img { max-width: 100%; height: auto; }
 .fx-changed { background: #1E3F8F !important; border-color: #1E3F8F !important; color: #fff !important; }
 .fx-changed *, .fx-changed h3, .fx-changed p, .fx-changed li, .fx-changed strong { color: #fff !important; }
 @media (min-width: 901px) { .fw-page h2, .fw-page h1 { white-space: nowrap; } }
-.signup-card h3, .signup-card p, .signup-card .signup-small { color: #fff !important; }
-.signup-form button { border: 2px solid #fff !important; }
-.signup-card .signup-small { margin-bottom: 0 !important; }
-@media (max-width: 900px) { .signup-card { padding: 14px 22px !important; } }
 .pb-page .ph:last-child { border-bottom: none !important; padding-bottom: 0; margin-bottom: 0; }
 /* Cover: no entrance transform, so the fixed hero fills the viewport immediately */
 .route-compare-strip, .route-compare-strip .rc-row span { font-family: var(--display); }

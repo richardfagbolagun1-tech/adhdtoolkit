@@ -444,7 +444,6 @@ function App() {
         <div key={idx} style={{"--ch": chapter.color}} className={`pb-page ${direction === "back" ? "back" : ""} ${idx === 0 ? "pb-page-cover" : ""} ${idx > 0 && PAGES[idx - 1] && PAGES[idx - 1].ch !== page.ch ? "pb-first" : ""} ${READING_PAGES.includes(SLUGS[idx]) ? "pb-reading" : ""}`}>
           {page.render(ctx)}
           {PAGE_NOTES[SLUGS[idx]] && <p className="pb-page-note">{PAGE_NOTES[SLUGS[idx]]}</p>}
-          {SLUGS[idx] === "fostering-adoption-and-kinship-care.html" && window.PBSignup && <div className="pb-signup-wrap"><window.PBSignup /></div>}
           {idx > 0 && <p className="pb-byline">Written by <a href="/who-made-this">Rich</a>, who has ADHD. This guide is information, not medical advice. <a href="/how-this-guide-is-written">How this guide is written</a> · <a href="/crisis-lines">Need help now?</a></p>}
         </div>
       </main>

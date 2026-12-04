@@ -259,15 +259,13 @@ function PageCharities() {
 // The homepage: one still photo, six starting points and a short section about Rich.
 // No text over a photo.
 const COVER_ROUTES = [
-  { href: "/spotting-the-signs", img: "assets/signs-laundry.webp", h: "I think I might have ADHD", p: "The signs in adults, a short self-check, and exactly what to do next.", main: true },
-  { href: "/for-parents", img: "assets/page-25-parents-intro.webp", h: "I'm a parent or carer", p: "Understand ADHD in children, and how to get your child support.", go: "For parents" },
-  { href: "/the-fast-track-gp-letter-generator", img: "assets/waiting-chairs.webp", h: "I'm waiting for an assessment", p: "A letter to ask for a faster NHS-funded referral, and what helps while you wait.", go: "See your options" },
-  { href: "/for-the-person-without-adhd", img: "assets/page-36-while-you-wait.webp", h: "Someone I love might have ADHD", p: "How to understand a partner, friend or relative, and look after yourself too.", go: "Support them" },
-  { href: "/diagnostic-grief", img: "assets/page-19-grief.webp", h: "I've just been diagnosed", p: "Sad, angry, relieved, or all three? What you're feeling is common, and what comes next.", go: "After a diagnosis" },
-  { href: "/if-you-already-feel-broken", img: "assets/page-64-burnout.webp", h: "I feel exhausted and burnt out", p: "You're not broken. First steps for when ADHD has worn you down, and where to get support.", go: "Where to start" },
+  { href: "/spotting-the-signs", h: "I think I might have ADHD", p: "The signs in adults, a short self-check, and exactly what to do next.", main: true },
+  { href: "/for-parents", h: "I'm a parent or carer", p: "Understand ADHD in children, and how to get your child support.", go: "For parents" },
+  { href: "/the-fast-track-gp-letter-generator", h: "I'm waiting for an assessment", p: "A letter to ask for a faster NHS-funded referral, and what helps while you wait.", go: "See your options" },
+  { href: "/for-the-person-without-adhd", h: "Someone I love might have ADHD", p: "How to understand a partner, friend or relative, and look after yourself too.", go: "Support them" },
+  { href: "/diagnostic-grief", h: "I've just been diagnosed", p: "Sad, angry, relieved, or all three? What you're feeling is common, and what comes next.", go: "After a diagnosis" },
+  { href: "/if-you-already-feel-broken", h: "I feel exhausted and burnt out", p: "You're not broken. First steps for when ADHD has worn you down, and where to get support.", go: "Where to start" },
 ];
-// Photos in the six cards: set to true to show them
-const COVER_CARD_PHOTOS = window.PB_HOME_CARD_PHOTOS === true;
 const COVER_LINKS = [
   { href: "/the-screener", h: "Take the ADHD self-check", p: "Six short questions. A signal, not a diagnosis." },
   { href: "/daily-tools", h: "Everyday tools", p: "Simple methods for starting tasks, planning and getting through the day" },
@@ -290,10 +288,9 @@ function PageCover() {
 
       <section className="home-start" aria-labelledby="home-start-h">
         <h2 className="home-h" id="home-start-h">Where would you like to start?</h2>
-        <div className={COVER_CARD_PHOTOS ? "home-routes with-photos" : "home-routes"}>
+        <div className="home-routes">
           {COVER_ROUTES.map(r => r.main ? (
             <div key={r.href} className="home-route main">
-              {COVER_CARD_PHOTOS && <img className="home-route-img" src={r.img} alt="" loading="lazy" />}
               <h3>{r.h}</h3>
               <p>{r.p}</p>
               <div className="home-route-btns">
@@ -303,7 +300,6 @@ function PageCover() {
             </div>
           ) : (
             <a key={r.href} href={r.href} className="home-route">
-              {COVER_CARD_PHOTOS && <img className="home-route-img" src={r.img} alt="" loading="lazy" />}
               <h3>{r.h}</h3>
               <p>{r.p}</p>
               <span className="home-route-go">{r.go} &rarr;</span>
@@ -362,7 +358,6 @@ function PageEnd({onRestart, onJump}) {
         <button className="btn btn-ghost" style={{border:"1px solid var(--line)"}} onClick={() => window.dispatchEvent(new CustomEvent("pb-jump-feedback"))}>★ Send feedback</button>
         <button className="btn btn-ghost" style={{border:"1px solid var(--line)"}} onClick={onRestart}>Start again</button>
       </div>
-      <PBSignup />
     </div>
   );
 }
@@ -383,30 +378,3 @@ window.PB_PAGES_7_9 = [
 window.PB_COVER = PageCover;
 window.PB_END = PageEnd;
 
-function PBSignup() {
-  return (
-    <div className="signup-card">
-      <div className="signup-inner">
-        <h3 style={{marginTop:0}}>New chapters, new tools, no spam.</h3>
-        <p>One short email a month with the latest UK ADHD updates, new chapters we've added, and reader-suggested resources. Unsubscribe in one click.</p>
-        {/* Brevo subscription form — posts directly to Brevo. The hidden fields
-            email_address_check (honeypot) and locale are required by Brevo. */}
-        <form
-          id="brevo-signup"
-          action="https://16b6a1b0.sibforms.com/serve/MUIFAAbJPQXH9DK7mYVKRAfqfj-dOwEHvH1JsSBS1BF0SSQDUKAEWZKchYJU_IgigGsLj89BKdWNQIBXRQz7ptyWYolP0UuOxMcj_gDTYF-G-0uZNC_42yIoLpOsZEljk3h6wiKGTsoT2ho6qiEaH_7gR9O3_ZH7h2kXTvs8W-qzjhgQpNpldfLeRv4xHFvfA_H2MTQATuB3AnDj0Q=="
-          method="POST"
-          target="_blank"
-          rel="noopener"
-          className="signup-form"
-        >
-          <input type="email" name="EMAIL" placeholder="your@email.com" required aria-label="Email address" />
-          <input type="text" name="email_address_check" defaultValue="" style={{display:"none"}} tabIndex="-1" autoComplete="off" aria-hidden="true" />
-          <input type="hidden" name="locale" value="en" />
-          <button type="submit" className="btn btn-primary">Subscribe</button>
-        </form>
-        <p className="signup-small">By subscribing you agree to receive emails from us. Powered by Brevo. We never sell your data.</p>
-      </div>
-    </div>
-  );
-}
-window.PBSignup = PBSignup;

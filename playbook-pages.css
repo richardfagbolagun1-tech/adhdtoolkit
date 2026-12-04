@@ -64,8 +64,8 @@
 .pb-cover-active .pb-icon-btn svg { stroke-width: 2.5; }
 .pb-cover-active .pb-readtime { display: none; }
 .pb-cover-active .pb-chapter-label { display: none; }
-.pb-cover-active .pb-icon-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
-.pb-cover-active .pb-nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.15); color: #fff; }
+@media (hover: hover) { .pb-cover-active .pb-icon-btn:hover { background: rgba(255,255,255,0.15); color: #fff; } }
+@media (hover: hover) { .pb-cover-active .pb-nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.15); color: #fff; } }
 .pb-cover-active .pb-nav-btn.next { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (max-width: 1024px) { .pb-cover-active .pb-bottom { position: static; } .pb-cover-active .pb-page-cover { padding-bottom: 24px; } }
 

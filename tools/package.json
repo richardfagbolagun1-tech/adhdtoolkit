@@ -1,11 +1,14 @@
 {
   "name": "untangle-tools",
   "private": true,
-  "description": "Build tools for the Untangle site. Not deployed as a build step: the outputs are committed.",
+  "description": "Build tools for the Untangle site. Netlify doesn't run these: the outputs are committed.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs && node prerender.mjs && node build.mjs",
+    "compile": "node build.mjs",
+    "serve": "node serve.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.25.10"
+    "esbuild": "0.25.10",
+    "playwright-core": "1.63.0"
   }
 }

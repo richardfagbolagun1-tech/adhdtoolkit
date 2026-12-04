@@ -75,7 +75,8 @@ a { color: inherit; }
   display: grid; place-items: center;
   transition: background 0.15s, color 0.15s;
 }
-.pb-icon-btn:hover { background: var(--ink); color: var(--bg); }
+/* Hover only where there is a mouse: on phones a tap counts as hover and would stick, as pages now switch in place */
+@media (hover: hover) { .pb-icon-btn:hover { background: var(--ink); color: var(--bg); } }
 .pb-icon-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .pb-textsize-btn { font-family: var(--font); font-weight: 700; font-size: 14px; }
 
@@ -152,10 +153,10 @@ html[data-textsize="lg"] .pb-stage { zoom: 1.18; }
   font-size: 14px; font-weight: 500;
   transition: background 0.15s, color 0.15s, transform 0.15s;
 }
-.pb-nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); transform: translateY(-1px); }
+@media (hover: hover) { .pb-nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); transform: translateY(-1px); } }
 .pb-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .pb-nav-btn.next { background: var(--accent); border-color: var(--accent); color: #fff; }
-.pb-nav-btn.next:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+@media (hover: hover) { .pb-nav-btn.next:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--bg); } }
 .pb-nav-btn .mob-arrow { display: none; }
 .pb-prev { justify-self: start; }
 .pb-next { justify-self: end; }
@@ -218,6 +219,13 @@ html[data-textsize="lg"] .pb-stage { zoom: 1.18; }
 .pb-drawer-star:hover { opacity: 0.6; }
 .pb-drawer-star.active { opacity: 1; color: var(--accent); }
 .pb-drawer-page.current .pb-drawer-star.active { color: #FFE94A; }
+/* Bookmark star as its own button beside the page link (a button can't sit inside a link) */
+.pb-drawer-row { position: relative; }
+.pb-drawer-row .pb-drawer-page { padding-right: 68px; min-height: 64px; }
+.pb-drawer-row .pb-drawer-star-hit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 0; color: var(--ink); font: inherit; }
+.pb-drawer-row .pb-drawer-page.current + .pb-drawer-star-hit { color: var(--bg); }
+.pb-drawer-row .pb-drawer-page.current + .pb-drawer-star-hit .pb-drawer-star.active { color: #FFE94A; }
+.pb-drawer-row .pb-drawer-star-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
 .pb-drawer-search { padding: 12px 24px 0; }
 .pb-drawer-search input {
   width: 100%; padding: 12px 16px; font-family: var(--font); font-size: 14px;

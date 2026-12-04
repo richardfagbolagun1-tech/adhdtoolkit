@@ -50,6 +50,15 @@ const PAGE_NOTES = {
 // Essay-style pages: one column of text, no photo
 const READING_PAGES = ["shame.html", "diagnostic-grief.html", "the-loneliness-of-an-adhd-adult.html", "sunday-night-dread.html", "if-you-already-feel-broken.html", "adhd-in-love.html", "rsd.html", "who-gets-missed.html"];
 
+// Saved progress lives in localStorage. Some browsers block it (strict privacy settings), and
+// reading it then throws, so every read and write goes through these and fails quietly.
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  remove(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const readSet = (k) => { try { return new Set(JSON.parse(store.get(k) || "[]")); } catch (e) { return new Set(); } };
+
 function BrandMark() {
   return (
     <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -128,42 +137,73 @@ function App() {
   window.PB_SLUGS = SLUGS;
   window.PB_TITLES = PAGES.map(p => p.title);
 
+  // Each page has its own file and address (/rsd serves rsd.html). The first page comes from
+  // its file; after that, pages switch in place, because all the content is already loaded.
+  const pageUrl = (i) => (i === 0 ? "/" : "/" + SLUGS[i].replace(/\.html$/, ""));
+  const pageFromPath = (path) => {
+    const f = decodeURIComponent(path.split("/").pop() || "").replace(/\.html$/, "");
+    if (!f || f === "index") return 0;
+    return SLUGS.indexOf(f + ".html");
+  };
   const initialIdx = (() => {
     if (typeof window.PB_START === "number") return Math.max(0, Math.min(total - 1, window.PB_START));
-    const file = decodeURIComponent(location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") + ".html";
-    const byFile = SLUGS.indexOf(file);
-    return byFile > 0 ? byFile : 0;
+    return Math.max(0, pageFromPath(location.pathname));
   })();
+  const [idx, setIdxState] = useState(initialIdx);
 
-  // Old links (index.html#p=12) forward to the matching page file
-  useEffect(() => {
-    const m = location.hash.match(/p=(\d+)/);
-    if (m) {
-      const t = Math.max(0, Math.min(total - 1, parseInt(m[1]) - 1));
-      if (t !== initialIdx) location.replace(SLUGS[t]);
-      else history.replaceState(null, "", location.pathname);
+  // Show page t. "push" adds a history entry (a normal page turn), "pop" follows the back and
+  // forward buttons, "replace" swaps the current entry.
+  const showPage = (t, how) => {
+    if (!SLUGS[t]) return;
+    if (how === "push") {
+      history.pushState({ pb: t }, "", pageUrl(t));
+      // Netlify Analytics counts page files as they're served. A page turn no longer loads a
+      // file, so request this page's file quietly in the background to keep the counts going.
+      const url = pageUrl(t);
+      setTimeout(() => { fetch(url, { cache: "no-store", headers: { Accept: "text/html" }, priority: "low" }).catch(() => {}); }, 800);
+    } else if (how === "replace") {
+      history.replaceState({ pb: t }, "", pageUrl(t));
     }
-  }, []);
-  // Each page is its own file: switching pages goes straight to the next file,
-  // without first redrawing the new page inside the old one (that caused a show-blank-show flicker).
-  const idx = initialIdx;
-  const setIdx = (n) => {
-    const t = typeof n === "function" ? n(idx) : n;
-    if (t === idx || !SLUGS[t]) return;
-    if (t > 0) localStorage.setItem("untangle-last-page", String(t + 1));
-    location.href = SLUGS[t];
+    setIdxState(t);
   };
+  // Listeners set up once (cover buttons, links in the page text) read the page from here
+  const idxRef = useRef(idx);
+  idxRef.current = idx;
+  const setIdx = (n) => {
+    const t = typeof n === "function" ? n(idxRef.current) : n;
+    if (t === idxRef.current) return;
+    showPage(t, "push");
+  };
+
+  // Tag the first history entry with its page, tidy the address to match the sitemap
+  // (/rsd rather than /rsd.html), and forward old links like index.html#p=12
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    const m = location.hash.match(/p=(\d+)/);
+    const t = m ? Math.max(0, Math.min(total - 1, parseInt(m[1]) - 1)) : initialIdx;
+    showPage(t, "replace");
+    const onPop = (e) => {
+      const p = e.state && typeof e.state.pb === "number" ? e.state.pb : pageFromPath(location.pathname);
+      if (p >= 0) showPage(p, "pop"); else location.reload();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const [direction, setDirection] = useState("forward");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The contents list has 84 entries; only draw it once it has been opened, so page turns stay light
+  const [drawerUsed, setDrawerUsed] = useState(false);
+  useEffect(() => { if (drawerOpen) setDrawerUsed(true); }, [drawerOpen]);
   const [drawerQuery, setDrawerQuery] = useState("");
   const [tweaksOpen, setTweaksOpen] = useState(false);
   const theme = "cool";
-  const [textSize, setTextSize] = useState(localStorage.getItem("untangle-textsize") || "md");
-  const [visited, setVisited] = useState(() => new Set(JSON.parse(localStorage.getItem("untangle-visited") || "[]")));
-  const [saved, setSaved] = useState(() => new Set(JSON.parse(localStorage.getItem("untangle-saved") || "[]")));
+  const [textSize, setTextSize] = useState(store.get("untangle-textsize") || "md");
+  const [visited, setVisited] = useState(() => readSet("untangle-visited"));
+  const [saved, setSaved] = useState(() => readSet("untangle-saved"));
   const [readMins, setReadMins] = useState(1);
   const [resumeIdx] = useState(() => {
-    const v = parseInt(localStorage.getItem("untangle-last-page") || "0", 10);
+    const v = parseInt(store.get("untangle-last-page") || "0", 10);
     return v > 1 && v <= PAGES.length ? v - 1 : null;
   });
   const lastFocusRef = useRef(null);
@@ -171,28 +211,51 @@ function App() {
   // Theme application
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.removeItem("untangle-theme");
+    store.remove("untangle-theme");
   }, [theme]);
 
-  // Remember last position + mark visited; moving to another page loads its own file.
-  // Chrome prepares the next page in the background (see the prefetch below), so wait until
-  // the page is actually shown, or the next page would be saved as read before it's opened.
+  // Start each page at the top, before it paints (so it never shows at the old scroll position)
+  React.useLayoutEffect(() => { window.scrollTo(0, 0); }, [idx]);
+  // Remember last position + mark visited
   useEffect(() => {
-    const record = () => {
-      if (idx > 0) localStorage.setItem("untangle-last-page", String(idx + 1));
-      window.scrollTo({ top: 0 });
-      setVisited(v => {
-        if (v.has(idx)) return v;
-        const next2 = new Set(v); next2.add(idx);
-        localStorage.setItem("untangle-visited", JSON.stringify([...next2]));
-        return next2;
+    if (idx > 0) store.set("untangle-last-page", String(idx + 1));
+    setVisited(v => {
+      if (v.has(idx)) return v;
+      const next2 = new Set(v); next2.add(idx);
+      store.set("untangle-visited", JSON.stringify([...next2]));
+      return next2;
+    });
+  }, [idx]);
+
+  // Keep the tab title, description and canonical link in step with the page on screen
+  // (window.PB_META is built from the page files by tools/build.mjs)
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    const meta = (window.PB_META || {})[SLUGS[idx]];
+    if (!meta) return;
+    document.title = meta.title;
+    const set = (sel, attr, val) => { const el = document.querySelector(sel); if (el && val != null) el.setAttribute(attr, val); };
+    set('meta[name="description"]', "content", meta.description);
+    set('link[rel="canonical"]', "href", meta.canonical);
+    set('meta[property="og:url"]', "content", meta.canonical);
+    set('meta[property="og:title"]', "content", meta.ogTitle);
+    set('meta[property="og:description"]', "content", meta.description);
+  }, [idx]);
+
+  // Load the photos of the next and previous pages in advance, so they're there on arrival
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const portrait = window.matchMedia("(orientation: portrait)").matches;
+      [idx + 1, idx - 1].forEach(n => {
+        const meta = (window.PB_META || {})[SLUGS[n]];
+        (meta && meta.imgs || []).forEach(src => {
+          if (portrait ? src.includes("-wide.") : src.includes("-tall.")) src = src.replace(portrait ? "-wide." : "-tall.", portrait ? "-tall." : "-wide.");
+          const img = new Image(); img.decoding = "async"; img.src = src;
+        });
       });
-    };
-    if (document.prerendering) {
-      document.addEventListener("prerenderingchange", record, { once: true });
-      return () => document.removeEventListener("prerenderingchange", record);
-    }
-    record();
+    }, 300);
+    return () => clearTimeout(t);
   }, [idx]);
   // Estimate read time before the first paint, so the label in the top bar doesn't pop in afterwards
   React.useLayoutEffect(() => {
@@ -205,7 +268,7 @@ function App() {
   // on data-textsize, which a small script in each page's head also sets before the first paint.
   React.useLayoutEffect(() => {
     document.documentElement.setAttribute("data-textsize", textSize);
-    localStorage.setItem("untangle-textsize", textSize);
+    store.set("untangle-textsize", textSize);
   }, [textSize]);
 
 
@@ -213,30 +276,35 @@ function App() {
     setSaved(s => {
       const next2 = new Set(s);
       if (next2.has(i)) next2.delete(i); else next2.add(i);
-      localStorage.setItem("untangle-saved", JSON.stringify([...next2]));
+      store.set("untangle-saved", JSON.stringify([...next2]));
       return next2;
     });
   }
 
-  // Prefetch the next and previous page files so turning the page is instant
+  // Links to other pages anywhere on the page (in the text, the byline, the cover) switch in
+  // place too. Ctrl/Cmd-click and middle-click still open a new tab as normal.
   useEffect(() => {
-    const add = (href) => { if (!href || document.querySelector('link[rel="prefetch"][href="' + href + '"]')) return; const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); };
-    const near = [SLUGS[initialIdx + 1], SLUGS[initialIdx - 1]].filter(Boolean);
-    // Chrome/Edge: fully prepare the next/previous page in the background so it appears instantly
-    if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
-      const s = document.createElement("script"); s.type = "speculationrules";
-      s.textContent = JSON.stringify({ prerender: [{ source: "list", urls: near }] });
-      document.head.appendChild(s);
-    }
-    const t = setTimeout(() => near.forEach(add), 300);
-    return () => clearTimeout(t);
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      const t = pageFromPath(url.pathname);
+      if (t < 0 || (url.hash && t === idxRef.current)) return;
+      e.preventDefault();
+      setDrawerOpen(false);
+      if (t !== idxRef.current) { setDirection(t > idxRef.current ? "forward" : "back"); setIdx(t); }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
   // Hash links still work (e.g. #p=12)
   useEffect(() => {
     const onHash = () => {
       const m = location.hash.match(/p=(\d+)/);
-      if (m) location.href = SLUGS[Math.max(0, Math.min(total - 1, parseInt(m[1]) - 1))];
+      if (m) setIdx(Math.max(0, Math.min(total - 1, parseInt(m[1]) - 1)));
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -376,14 +444,14 @@ function App() {
           {page.render(ctx)}
           {PAGE_NOTES[SLUGS[idx]] && <p className="pb-page-note">{PAGE_NOTES[SLUGS[idx]]}</p>}
           {(SLUGS[idx] === "index.html" || SLUGS[idx] === "fostering-adoption-and-kinship-care.html") && window.PBSignup && <div className="pb-signup-wrap"><window.PBSignup /></div>}
-          {idx > 0 && <p className="pb-byline">Written by <a href="who-made-this.html">Rich</a>, who has ADHD. This guide is information, not medical advice. <a href="how-this-guide-is-written.html">How this guide is written</a> · <a href="crisis-lines.html">Need help now?</a></p>}
+          {idx > 0 && <p className="pb-byline">Written by <a href="/who-made-this">Rich</a>, who has ADHD. This guide is information, not medical advice. <a href="/how-this-guide-is-written">How this guide is written</a> · <a href="/crisis-lines">Need help now?</a></p>}
         </div>
       </main>
 
       <footer className="pb-bottom">
         <div className="pb-bottom-row">
           {idx > 0 ? (
-            <a href={SLUGS[idx - 1]} className="pb-nav-btn pb-prev" rel="prev" aria-label="Previous page" onClick={(e) => { e.preventDefault(); go(idx - 1); }}>
+            <a href={pageUrl(idx - 1)} className="pb-nav-btn pb-prev" rel="prev" aria-label="Previous page">
               <span className="mob-arrow" aria-hidden="true">←</span><span className="full-label">Previous</span>
             </a>
           ) : <div></div>}
@@ -391,7 +459,7 @@ function App() {
             <strong>{idx + 1}</strong> <span>/ {total}</span>
           </div>
           {idx < total - 1 ? (
-            <a href={SLUGS[idx + 1]} className="pb-nav-btn next pb-next" rel="next" aria-label={idx === 0 ? "Start" : "Next page"} onClick={(e) => { e.preventDefault(); go(idx + 1); }}>
+            <a href={pageUrl(idx + 1)} className="pb-nav-btn next pb-next" rel="next" aria-label={idx === 0 ? "Start" : "Next page"}>
               <span className="full-label">{idx === 0 ? "Start" : idx === total - 2 ? "Finish" : "Next"}</span><span className="mob-arrow" aria-hidden="true">→</span>
             </a>
           ) : <span className="pb-next"></span>}
@@ -409,12 +477,12 @@ function App() {
         <div className="pb-drawer-search">
           <input type="search" placeholder="Search pages…" value={drawerQuery} onChange={e => setDrawerQuery(e.target.value)} aria-label="Search pages" />
         </div>
-        <div className="pb-drawer-list">
+        <div className="pb-drawer-list">{(drawerOpen || drawerUsed) && <>
           {savedPages.length > 0 && !drawerQuery && (
             <div className="pb-drawer-chapter">
               <h4><span className="swatch" style={{background: "#FF5A36"}}></span>Saved</h4>
               {savedPages.map(p => (
-                <a href={SLUGS[p.idx]} key={p.idx} className={`pb-drawer-page ${p.idx === idx ? "current" : ""}`} onClick={(e) => { e.preventDefault(); go(p.idx); setDrawerOpen(false); }} aria-current={p.idx === idx ? "page" : undefined}>
+                <a href={pageUrl(p.idx)} key={p.idx} className={`pb-drawer-page ${p.idx === idx ? "current" : ""}`} aria-current={p.idx === idx ? "page" : undefined}>
                   <span className="num">{p.idx + 1}</span>
                   <span>{p.title}</span>
                 </a>
@@ -433,14 +501,16 @@ function App() {
                   {!drawerQuery && <span className="pb-chapter-progress">{doneCount}/{allPages.length} read</span>}
                 </h4>
                 {pages.map(p => (
-                  <a href={SLUGS[p.idx]} key={p.idx} className={`pb-drawer-page ${p.idx === idx ? "current" : ""} ${visited.has(p.idx) ? "visited" : ""}`} onClick={(e) => { e.preventDefault(); go(p.idx); setDrawerOpen(false); }} aria-current={p.idx === idx ? "page" : undefined}>
-                    <span className="num">{p.idx + 1}</span>
-                    <span>{p.title}</span>
-                    {visited.has(p.idx) && <span className="pb-sr-only">, read</span>}
-                    <span className="pb-drawer-star-hit" onClick={(e) => { e.stopPropagation(); toggleSaved(p.idx); }} role="button" aria-label={saved.has(p.idx) ? `Remove bookmark for ${p.title}` : `Save ${p.title}`}>
-                      <span className={`pb-drawer-star ${saved.has(p.idx) ? "active" : ""}`}>★</span>
-                    </span>
-                  </a>
+                  <div className="pb-drawer-row" key={p.idx}>
+                    <a href={pageUrl(p.idx)} className={`pb-drawer-page ${p.idx === idx ? "current" : ""} ${visited.has(p.idx) ? "visited" : ""}`} aria-current={p.idx === idx ? "page" : undefined}>
+                      <span className="num">{p.idx + 1}</span>
+                      <span>{p.title}</span>
+                      {visited.has(p.idx) && <span className="pb-sr-only">, read</span>}
+                    </a>
+                    <button type="button" className="pb-drawer-star-hit" onClick={() => toggleSaved(p.idx)} aria-pressed={saved.has(p.idx)} aria-label={saved.has(p.idx) ? `Remove bookmark for ${p.title}` : `Save ${p.title}`}>
+                      <span className={`pb-drawer-star ${saved.has(p.idx) ? "active" : ""}`} aria-hidden="true">★</span>
+                    </button>
+                  </div>
                 ))}
               </div>
             );
@@ -448,7 +518,7 @@ function App() {
           {drawerQuery && Object.values(chapterGroups).every(pages => !pages.some(p => p.title.toLowerCase().includes(drawerQuery.toLowerCase()))) && (
             <div className="pb-drawer-empty">No pages match "{drawerQuery}".</div>
           )}
-        </div>
+        </>}</div>
       </aside>
     </div>
   );

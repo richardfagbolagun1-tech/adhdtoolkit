@@ -339,16 +339,16 @@ function PageEditorial() {
       <h1 style={{marginTop:16}}>How this guide is written.</h1>
       <p className="lede">Untangle is written by Rich, who was diagnosed with ADHD in 2024. It is free, independent and not paid for by any clinic, drug company or provider. It is information, not medical advice.</p>
       <h3>Who writes it?</h3>
-      <p>Rich writes and edits every page. He is not a doctor. He writes from his own experience and from the sources below. You can read more on the <a href="who-made-this.html">Who made this</a> page.</p>
+      <p>Rich writes and edits every page. He is not a doctor. He writes from his own experience and from the sources below. You can read more on the <a href="/who-made-this">Who made this</a> page.</p>
       <h3>Where do the facts come from?</h3>
-      <p>Facts come from the NHS, NICE, NHS England Digital, GOV.UK and the NHS bodies in Scotland, Wales and Northern Ireland. Some also come from UK charities such as ADHD UK and ADHD Foundation. The main sources are listed on the <a href="sources.html">Sources</a> page.</p>
+      <p>Facts come from the NHS, NICE, NHS England Digital, GOV.UK and the NHS bodies in Scotland, Wales and Northern Ireland. Some also come from UK charities such as ADHD UK and ADHD Foundation. The main sources are listed on the <a href="/sources">Sources</a> page.</p>
       <h3>How is it written?</h3>
       <p>Pages use plain British English and short sentences, so they are easy to read when you're tired or overwhelmed. Quotes from people with ADHD are real and credited.</p>
       <h3>How often are pages checked?</h3>
       <p>Pages are checked when NHS rules, laws or guidance change, and when a reader reports a problem. Pages about medicine, NHS routes and your rights get checked first.</p>
       <h3>Found a mistake?</h3>
-      <p>Please tell us on the <a href="give-feedback.html">Give feedback</a> page. Say which page it's on and what's wrong. We read every message.</p>
-      <div className="disclaim" style={{marginTop:24}}><strong>Not medical advice.</strong> Speak to your GP, prescriber or pharmacist before you change any treatment. If you're in crisis, see <a href="crisis-lines.html">Crisis lines</a>.</div>
+      <p>Please tell us on the <a href="/give-feedback">Give feedback</a> page. Say which page it's on and what's wrong. We read every message.</p>
+      <div className="disclaim" style={{marginTop:24}}><strong>Not medical advice.</strong> Speak to your GP, prescriber or pharmacist before you change any treatment. If you're in crisis, see <a href="/crisis-lines">Crisis lines</a>.</div>
     </div>
   );
 }

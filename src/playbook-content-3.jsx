@@ -286,7 +286,7 @@ function PageCover({onStart, total, resumeIdx, resumeTitle}) {
           <button className="btn btn-accent" onClick={onStart}>Start the playbook</button>
           <button className="btn btn-ghost cover-hero-ghost" onClick={() => window.dispatchEvent(new CustomEvent("pb-open-drawer"))}>See contents</button>
         </div>
-        <a className="cover-madeby" href="who-made-this.html">Made by Rich</a>
+        <a className="cover-madeby" href="/who-made-this">Made by Rich</a>
         <button className="loophole-cta" onClick={() => window.dispatchEvent(new CustomEvent("pb-jump-loophole"))}>
           <span className="loophole-cta-h">Waiting for an ADHD assessment? Explore your options.</span>
           <span className="loophole-cta-sub">A letter to help you ask for a faster NHS-funded ADHD referral</span>

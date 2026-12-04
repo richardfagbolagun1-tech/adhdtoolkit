@@ -256,16 +256,18 @@ function PageCharities() {
 
 // =================== COVER + END ===================
 
-// The homepage: one still photo, six starting points, a note from Rich and a quiet sign-up.
-// Two photos at most, and no text over a photo.
+// The homepage: one still photo, six starting points and a short section about Rich.
+// No text over a photo.
 const COVER_ROUTES = [
-  { href: "/spotting-the-signs", color: "#FF5A36", h: "I think I might have ADHD", p: "The signs in adults, a short self-check, and exactly what to do next.", main: true },
-  { href: "/for-parents", color: "#9FB89A", h: "I'm a parent or carer", p: "Understand ADHD in children, and how to get your child support.", go: "For parents" },
-  { href: "/the-fast-track-gp-letter-generator", color: "#E8B948", h: "I'm waiting for an assessment", p: "A letter to ask for a faster NHS-funded referral, and what helps while you wait.", go: "See your options" },
-  { href: "/for-the-person-without-adhd", color: "#B5543C", h: "Someone I love might have ADHD", p: "How to understand a partner, friend or relative, and look after yourself too.", go: "Support them" },
-  { href: "/diagnostic-grief", color: "#D9738F", h: "I've just been diagnosed", p: "Sad, angry, relieved, or all three? What you're feeling is common, and what comes next.", go: "After a diagnosis" },
-  { href: "/if-you-already-feel-broken", color: "#6B4D7A", h: "I feel exhausted and burnt out", p: "You're not broken. First steps for when ADHD has worn you down, and where to get support.", go: "Where to start" },
+  { href: "/spotting-the-signs", img: "assets/signs-laundry.webp", h: "I think I might have ADHD", p: "The signs in adults, a short self-check, and exactly what to do next.", main: true },
+  { href: "/for-parents", img: "assets/page-25-parents-intro.webp", h: "I'm a parent or carer", p: "Understand ADHD in children, and how to get your child support.", go: "For parents" },
+  { href: "/the-fast-track-gp-letter-generator", img: "assets/waiting-chairs.webp", h: "I'm waiting for an assessment", p: "A letter to ask for a faster NHS-funded referral, and what helps while you wait.", go: "See your options" },
+  { href: "/for-the-person-without-adhd", img: "assets/page-36-while-you-wait.webp", h: "Someone I love might have ADHD", p: "How to understand a partner, friend or relative, and look after yourself too.", go: "Support them" },
+  { href: "/diagnostic-grief", img: "assets/page-19-grief.webp", h: "I've just been diagnosed", p: "Sad, angry, relieved, or all three? What you're feeling is common, and what comes next.", go: "After a diagnosis" },
+  { href: "/if-you-already-feel-broken", img: "assets/page-64-burnout.webp", h: "I feel exhausted and burnt out", p: "You're not broken. First steps for when ADHD has worn you down, and where to get support.", go: "Where to start" },
 ];
+// Photos in the six cards: set to true to show them
+const COVER_CARD_PHOTOS = window.PB_HOME_CARD_PHOTOS === true;
 const COVER_LINKS = [
   { href: "/the-screener", h: "Take the ADHD self-check", p: "Six short questions. A signal, not a diagnosis." },
   { href: "/daily-tools", h: "Everyday tools", p: "Simple methods for starting tasks, planning and getting through the day" },
@@ -280,7 +282,6 @@ function PageCover() {
     <div className="home">
       <section className="home-hero">
         <div>
-          <p className="home-eyebrow">A free UK guide to ADHD</p>
           <h1>Untangle your ADHD brain.</h1>
           <p className="home-intro">Understand ADHD, find out how to get diagnosed, and make everyday life a bit easier. Written by someone who has it.</p>
         </div>
@@ -289,9 +290,10 @@ function PageCover() {
 
       <section className="home-start" aria-labelledby="home-start-h">
         <h2 className="home-h" id="home-start-h">Where would you like to start?</h2>
-        <div className="home-routes">
+        <div className={COVER_CARD_PHOTOS ? "home-routes with-photos" : "home-routes"}>
           {COVER_ROUTES.map(r => r.main ? (
-            <div key={r.href} className="home-route main" style={{"--stripe": r.color}}>
+            <div key={r.href} className="home-route main">
+              {COVER_CARD_PHOTOS && <img className="home-route-img" src={r.img} alt="" loading="lazy" />}
               <h3>{r.h}</h3>
               <p>{r.p}</p>
               <div className="home-route-btns">
@@ -300,7 +302,8 @@ function PageCover() {
               </div>
             </div>
           ) : (
-            <a key={r.href} href={r.href} className="home-route" style={{"--stripe": r.color}}>
+            <a key={r.href} href={r.href} className="home-route">
+              {COVER_CARD_PHOTOS && <img className="home-route-img" src={r.img} alt="" loading="lazy" />}
               <h3>{r.h}</h3>
               <p>{r.p}</p>
               <span className="home-route-go">{r.go} &rarr;</span>
@@ -329,15 +332,12 @@ function PageCover() {
       <section className="home-rich">
         <img src="assets/rich-about.webp" width="1000" height="1333" alt="Rich mid-cartwheel in a studio" loading="lazy" />
         <div>
-          <p className="home-kicker">A note from the person who made this</p>
-          <h2>The website I wish I'd found when I was younger.</h2>
-          <p>I'm Rich. I have ADHD, and I made Untangle to help other people make sense of theirs.</p>
+          <h2>The website I wish I'd found when I was younger</h2>
+          <p>I'm Rich. I have ADHD, and I made Untangle Your ADHD to help others make sense of theirs.</p>
           <p>I'm not a doctor. This guide brings together information from the NHS, NICE and UK charities, alongside what I've learned living with ADHD. Everything here is free.</p>
           <a href="/who-made-this" className="home-rich-link">Why I made Untangle &rarr;</a>
         </div>
       </section>
-
-      <PBSignup quiet />
 
       <footer className="home-foot">
         <a href="/crisis-lines">Get help now</a>
@@ -383,13 +383,12 @@ window.PB_PAGES_7_9 = [
 window.PB_COVER = PageCover;
 window.PB_END = PageEnd;
 
-// quiet: the homepage version, a plain centred panel instead of the dark card
-function PBSignup({ quiet }) {
+function PBSignup() {
   return (
-    <div className={quiet ? "signup-card signup-quiet" : "signup-card"}>
+    <div className="signup-card">
       <div className="signup-inner">
-        <h3 style={{marginTop:0}}>{quiet ? "One short email a month." : "New chapters, new tools, no spam."}</h3>
-        <p>{quiet ? "New chapters, new tools and UK ADHD updates. No spam, and you can unsubscribe in one click." : "One short email a month with the latest UK ADHD updates, new chapters we've added, and reader-suggested resources. Unsubscribe in one click."}</p>
+        <h3 style={{marginTop:0}}>New chapters, new tools, no spam.</h3>
+        <p>One short email a month with the latest UK ADHD updates, new chapters we've added, and reader-suggested resources. Unsubscribe in one click.</p>
         {/* Brevo subscription form — posts directly to Brevo. The hidden fields
             email_address_check (honeypot) and locale are required by Brevo. */}
         <form
@@ -400,7 +399,7 @@ function PBSignup({ quiet }) {
           rel="noopener"
           className="signup-form"
         >
-          <input type="email" name="EMAIL" placeholder={quiet ? "Your email address" : "your@email.com"} required aria-label="Email address" />
+          <input type="email" name="EMAIL" placeholder="your@email.com" required aria-label="Email address" />
           <input type="text" name="email_address_check" defaultValue="" style={{display:"none"}} tabIndex="-1" autoComplete="off" aria-hidden="true" />
           <input type="hidden" name="locale" value="en" />
           <button type="submit" className="btn btn-primary">Subscribe</button>

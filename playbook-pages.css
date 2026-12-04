@@ -1,6 +1,6 @@
 /* Untangle Playbook — chapter content styles */
 
-/* HOME — one still photo, six starting points, a note from Rich, a quiet sign-up.
+/* HOME — one still photo, six starting points and a short section about Rich.
    No text sits on a photo, and nothing moves. */
 .pb-page.pb-page-cover { max-width: 1160px; padding: 40px 28px 0 !important; }
 .pb-cover-active .pb-bottom { display: none; }
@@ -11,15 +11,16 @@
 
 .pb-page .home h1, .pb-page .home h2, .pb-page .home h3 { letter-spacing: -0.02em; }
 .home-hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-bottom: 44px; }
-.home-eyebrow { font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 0; }
-.pb-page .home h1 { font-size: 62px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; margin: 12px 0 18px; }
-.pb-page .home .home-intro { font-size: 20px; line-height: 1.55; color: var(--ink-2); max-width: 30em !important; margin: 0; }
+.pb-page .home h1 { font-size: 62px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; margin: 0 0 18px; }
+.pb-page .home .home-intro { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 0; }
 .home-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 30% 35%; border-radius: 22px; }
 
 .pb-page .home .home-h { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 0 0 18px; }
 .home-routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.home-route { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 196px; background: var(--paper); border: 1px solid #0E1A1F14; border-radius: 16px; padding: 24px 24px 22px 30px; color: var(--ink); text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
-.home-route::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--stripe); }
+.home-route { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 196px; background: var(--paper); border: 1px solid #0E1A1F14; border-radius: 16px; padding: 24px 24px 22px; color: var(--ink); text-decoration: none; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
+/* Optional photo at the top of each card (COVER_CARD_PHOTOS in playbook-content-3.jsx) */
+.home-route-img { display: block; width: calc(100% + 48px); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; margin: -24px -24px 12px; }
+.home-routes.with-photos .home-route { min-height: 0; }
 .pb-page .home .home-route h3 { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 0; }
 .pb-page .home .home-route p { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 0; }
 .home-route-go { margin-top: auto; padding-top: 10px; font-weight: 700; color: var(--accent); }
@@ -46,21 +47,10 @@
 
 .home-rich { margin-top: 56px; display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; background: var(--paper); border-radius: 22px; padding: 28px; }
 .home-rich img { display: block; width: 260px; height: 300px; object-fit: cover; border-radius: 16px; }
-.home-kicker { font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
-.pb-page .home .home-rich h2 { font-size: 30px; font-weight: 700; line-height: 1.15; margin: 8px 0 12px; }
-.pb-page .home .home-rich p:not(.home-kicker) { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 36em !important; margin: 0; }
-.pb-page .home .home-rich p:not(.home-kicker) + p { margin-top: 12px; }
+.pb-page .home .home-rich h2 { font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0 0 12px; }
+.pb-page .home .home-rich p { font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0; }
+.pb-page .home .home-rich p + p { margin-top: 12px; }
 .home-rich-link { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--accent); }
-
-/* Quiet newsletter on the homepage (same Brevo form as elsewhere) */
-.pb-page .signup-card.signup-quiet { background: transparent; color: var(--ink); border-radius: 0; padding: 0 !important; margin: 56px auto 0 !important; max-width: 640px; text-align: center; }
-.pb-page .signup-card.signup-quiet h3 { color: var(--ink) !important; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
-.pb-page .signup-card.signup-quiet p { color: var(--ink-2) !important; font-size: 16px; margin-top: 4px; }
-.signup-quiet .signup-form { justify-content: center; margin-top: 16px; }
-.signup-quiet .signup-form input { flex: 1; min-height: 48px; background: #fff; color: var(--ink); border: 1px solid #0E1A1F55; }
-.signup-quiet .signup-form input::placeholder { color: var(--muted); }
-.signup-quiet .signup-form button { justify-content: center; min-height: 48px; background: var(--ink); color: #fff; border: 1px solid var(--ink) !important; }
-.pb-page .signup-card.signup-quiet .signup-small { color: var(--muted) !important; font-size: 13px; margin-top: 8px; }
 
 .home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 56px; padding: 24px 0 36px; border-top: 1px solid #0E1A1F1F; font-size: 14.5px; color: var(--muted); }
 .home-foot a { color: var(--ink-2); font-weight: 600; text-decoration: none; }
@@ -83,7 +73,8 @@
   .home-photo { aspect-ratio: auto; height: 180px; border-radius: 16px; }
   .pb-page .home .home-h { font-size: 25px; }
   .home-routes { grid-template-columns: 1fr; gap: 12px; }
-  .home-route { min-height: 0; padding: 20px 20px 20px 26px; }
+  .home-route { min-height: 0; padding: 20px; }
+  .home-route-img { width: calc(100% + 40px); margin: -20px -20px 12px; }
   .pb-page .home .home-route h3 { font-size: 20px; }
   .home-route-btns .btn { width: 100%; justify-content: center; }
   .home-trust { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -92,7 +83,6 @@
   .home-rich { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
   .home-rich img { width: 100%; height: 240px; object-position: 50% 30%; }
   .pb-page .home .home-rich h2 { font-size: 25px; }
-  .signup-quiet .signup-form { flex-direction: column; }
   .home-made { margin-left: 0; width: 100%; }
 }
 

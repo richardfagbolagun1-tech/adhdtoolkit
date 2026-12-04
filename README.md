@@ -42,4 +42,4 @@ Commit the source changes, the rebuilt bundle and the updated HTML pages togethe
 
 ## Fonts
 
-Atkinson Hyperlegible Next is served from `assets/fonts/` under the SIL Open Font Licence (`assets/fonts/OFL.txt`). `untangle-digits.woff2` supplies the numerals.
+Body text uses Outfit and headings use Nunito. Both are served from `assets/fonts/` under the SIL Open Font Licence (`assets/fonts/OFL-Outfit.txt` and `OFL-Nunito.txt`). They're set in `playbook.css` (`--font` and `--heading`).

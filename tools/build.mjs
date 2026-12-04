@@ -61,6 +61,8 @@ const early = '<script id="pb-early">try{var t=localStorage.getItem("untangle-te
 // of waiting for React. The head preloads them, so they're already downloading by then.
 const boot = `<script id="pb-boot">(function(){var done=0;function go(){if(done++)return;${JSON.stringify(scripts)}.forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,1000)})()</script>`;
 const preloads = scripts.map((u) => `<link rel="preload" as="script" href="${u}">`).join("\n");
+// The two fonts used above the fold: body text (Outfit) and headings (Nunito)
+const fontPreloads = ["outfit-latin.woff2", "nunito-latin.woff2"].map((f) => `<link rel="preload" as="font" type="font/woff2" href="assets/fonts/${f}" crossorigin>`).join("\n");
 
 let changed = 0;
 for (const f of htmlFiles) {
@@ -77,6 +79,7 @@ for (const f of htmlFiles) {
       ? html.replace(/<script id="pb-early">.*?<\/script>/, early)
       : html.replace(/(<meta name="viewport"[^>]*>)/, `$1\n${early}`);
     html = html.replace(/(?:<link rel="preload" as="script" href="(?:vendor\/react[a-z.-]*|playbook\.bundle\.js[^"]*)">\n?)+/, preloads + "\n");
+    html = html.replace(/(?:<link rel="preload" as="font"[^>]*>\n?)+/, fontPreloads + "\n");
     html = html.replace(/<script id="pb-boot">.*?<\/script>|<script src="vendor\/react\.production\.min\.js" defer><\/script>\n<script src="vendor\/react-dom\.production\.min\.js" defer><\/script>\n<script src="playbook\.bundle\.js[^"]*" defer><\/script>/, boot);
   }
   if (html !== before) { writeFileSync(path, html); changed++; }

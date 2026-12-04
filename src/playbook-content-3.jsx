@@ -280,7 +280,7 @@ function PageCover() {
     <div className="home">
       <section className="home-hero">
         <div>
-          <h1>Untangle your ADHD brain.</h1>
+          <h1>Untangle your ADHD brain</h1>
           <p className="home-intro">Understand ADHD, find out how to get diagnosed, and make everyday life a bit easier. Written by someone who has it.</p>
         </div>
         <img className="home-photo" src="assets/hero-bench-wide.webp" width="1920" height="1200" alt="A man sitting on a bench, deep in thought" fetchpriority="high" />

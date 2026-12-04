@@ -256,48 +256,96 @@ function PageCharities() {
 
 // =================== COVER + END ===================
 
-const { useState: useS3, useEffect: useE3 } = React;
-// Each slide has a -wide (landscape screens) and -tall (portrait screens) WebP.
-const COVER_SLIDES = ["assets/hero-1", "assets/hero-2", "assets/hero-bench", "assets/hero-4", "assets/hero-5", "assets/hero-6"];
-const COVER_TALL = !!(window.matchMedia && window.matchMedia("(orientation: portrait)").matches);
+// The homepage: one still photo, six starting points, a note from Rich and a quiet sign-up.
+// Two photos at most, and no text over a photo.
+const COVER_ROUTES = [
+  { href: "/spotting-the-signs", color: "#FF5A36", h: "I think I might have ADHD", p: "The signs in adults, a short self-check, and exactly what to do next.", main: true },
+  { href: "/for-parents", color: "#9FB89A", h: "I'm a parent or carer", p: "Understand ADHD in children, and how to get your child support.", go: "For parents" },
+  { href: "/the-fast-track-gp-letter-generator", color: "#E8B948", h: "I'm waiting for an assessment", p: "A letter to ask for a faster NHS-funded referral, and what helps while you wait.", go: "See your options" },
+  { href: "/for-the-person-without-adhd", color: "#B5543C", h: "Someone I love might have ADHD", p: "How to understand a partner, friend or relative, and look after yourself too.", go: "Support them" },
+  { href: "/diagnostic-grief", color: "#D9738F", h: "I've just been diagnosed", p: "Sad, angry, relieved, or all three? What you're feeling is common, and what comes next.", go: "After a diagnosis" },
+  { href: "/if-you-already-feel-broken", color: "#6B4D7A", h: "I feel exhausted and burnt out", p: "You're not broken. First steps for when ADHD has worn you down, and where to get support.", go: "Where to start" },
+];
+const COVER_LINKS = [
+  { href: "/the-screener", h: "Take the ADHD self-check", p: "Six short questions. A signal, not a diagnosis." },
+  { href: "/daily-tools", h: "Everyday tools", p: "Simple methods for starting tasks, planning and getting through the day" },
+  { href: "/medication-options", h: "ADHD medication", p: "The main options in the UK, and what to ask your prescriber" },
+  { href: "/work-and-study", h: "ADHD at work and in study", p: "Your rights, reasonable adjustments and Access to Work" },
+  { href: "/adhd-and-money-the-tax", h: "ADHD and money", p: "Why it costs more, and small ways to take back control" },
+];
 
-function PageCover({onStart, total, resumeIdx, resumeTitle}) {
-  const [slide, setSlide] = useS3(0);
-  // Only fetch a slide once it is next in line.
-  const [reach, setReach] = useS3(1);
-  useE3(() => { setReach(r => Math.max(r, slide + 1)); }, [slide]);
-  useE3(() => {
-    const t = setInterval(() => setSlide(s => (s + 1) % COVER_SLIDES.length), 5000);
-    return () => clearInterval(t);
-  }, []);
+function PageCover() {
+  const openContents = (e) => { e.preventDefault(); window.dispatchEvent(new CustomEvent("pb-open-drawer")); };
   return (
-    <div className="cover-hero">
-      <div className="cover-hero-media">
-        {COVER_SLIDES.map((src, i) => (
-          <div key={i} className={`cover-hero-slide ${i === slide ? "active" : ""}`} style={i <= reach ? {backgroundImage: `url('${src}-${COVER_TALL ? "tall" : "wide"}.webp')`} : undefined}></div>
-        ))}
-      </div>
-      <div className="cover-hero-scrim"></div>
-      <div className="cover-hero-content">
-        <p className="cover-tagline">The website I wish I'd found when I was younger.</p>
-        <h1><span className="accent">Untangle</span> your ADHD brain.</h1>
-        <p className="lede">A free guide for adults who wonder if they have ADHD, for parents trying to make sense of their child, and for anyone learning to live well with a brain that is wired differently from most.</p>
-        <div className="actions">
-          <button className="btn btn-accent" onClick={onStart}>Start the playbook</button>
-          <button className="btn btn-ghost cover-hero-ghost" onClick={() => window.dispatchEvent(new CustomEvent("pb-open-drawer"))}>See contents</button>
+    <div className="home">
+      <section className="home-hero">
+        <div>
+          <p className="home-eyebrow">A free UK guide to ADHD</p>
+          <h1>Untangle your ADHD brain.</h1>
+          <p className="home-intro">Understand ADHD, find out how to get diagnosed, and make everyday life a bit easier. Written by someone who has it.</p>
         </div>
-        <a className="cover-madeby" href="/who-made-this">Made by Rich</a>
-        <button className="loophole-cta" onClick={() => window.dispatchEvent(new CustomEvent("pb-jump-loophole"))}>
-          <span className="loophole-cta-h">Waiting for an ADHD assessment? Explore your options.</span>
-          <span className="loophole-cta-sub">A letter to help you ask for a faster NHS-funded ADHD referral</span>
-          <span className="loophole-cta-arrow">→</span>
-        </button>
+        <img className="home-photo" src="assets/hero-bench-wide.webp" width="1920" height="1200" alt="A man sitting on a bench, deep in thought" fetchpriority="high" />
+      </section>
+
+      <section className="home-start" aria-labelledby="home-start-h">
+        <h2 className="home-h" id="home-start-h">Where would you like to start?</h2>
+        <div className="home-routes">
+          {COVER_ROUTES.map(r => r.main ? (
+            <div key={r.href} className="home-route main" style={{"--stripe": r.color}}>
+              <h3>{r.h}</h3>
+              <p>{r.p}</p>
+              <div className="home-route-btns">
+                <a href={r.href} className="btn btn-accent" aria-label="Start here: signs of ADHD in adults">Start here</a>
+                <a href="/the-screener" className="home-route-alt">or take the six-question self-check</a>
+              </div>
+            </div>
+          ) : (
+            <a key={r.href} href={r.href} className="home-route" style={{"--stripe": r.color}}>
+              <h3>{r.h}</h3>
+              <p>{r.p}</p>
+              <span className="home-route-go">{r.go} &rarr;</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <div className="home-trust">
+        <span className="home-chip">Always free</span>
+        <span className="home-chip">Made for the UK</span>
+        <span className="home-chip">No ads, no account</span>
+        <span className="home-trust-note">Written by someone with ADHD. Facts from the NHS, NICE and UK charities.</span>
       </div>
-      <ul className="cover-hero-facts">
-        <li>ADHD UK estimates around 2.6 million people in the UK have ADHD.</li>
-        <li>NHS waits for an adult assessment are commonly two years or more, and far longer in some areas.</li>
-        <li>Despite public debate about over-diagnosis, ADHD UK estimates more than 2 million people are undiagnosed. What's changed is awareness, not the condition.</li>
-      </ul>
+
+      <section className="home-quick" aria-labelledby="home-quick-h">
+        <h2 className="home-h" id="home-quick-h">Something specific on your mind?</h2>
+        <div className="home-links">
+          {COVER_LINKS.map(l => (
+            <a key={l.href} href={l.href}><span><b>{l.h}</b><span>{l.p}</span></span><i aria-hidden="true">&rarr;</i></a>
+          ))}
+          <a href="#contents" onClick={openContents}><span><b>Browse the whole guide</b><span>All 10 chapters</span></span><i aria-hidden="true">&rarr;</i></a>
+        </div>
+      </section>
+
+      <section className="home-rich">
+        <img src="assets/rich-about.webp" width="1000" height="1333" alt="Rich mid-cartwheel in a studio" loading="lazy" />
+        <div>
+          <p className="home-kicker">A note from the person who made this</p>
+          <h2>The website I wish I'd found when I was younger.</h2>
+          <p>I'm Rich. I have ADHD, and I made Untangle to help other people make sense of theirs.</p>
+          <p>I'm not a doctor. This guide brings together information from the NHS, NICE and UK charities, alongside what I've learned living with ADHD. Everything here is free.</p>
+          <a href="/who-made-this" className="home-rich-link">Why I made Untangle &rarr;</a>
+        </div>
+      </section>
+
+      <PBSignup quiet />
+
+      <footer className="home-foot">
+        <a href="/crisis-lines">Get help now</a>
+        <a href="#contents" onClick={openContents}>Contents</a>
+        <a href="/sources">Sources</a>
+        <a href="/how-this-guide-is-written">How this guide is written</a>
+        <span className="home-made">Made with love by <a href="https://richexperiments.com" target="_blank" rel="noopener"><strong>Rich Experiments</strong></a></span>
+      </footer>
     </div>
   );
 }
@@ -335,12 +383,13 @@ window.PB_PAGES_7_9 = [
 window.PB_COVER = PageCover;
 window.PB_END = PageEnd;
 
-function PBSignup() {
+// quiet: the homepage version, a plain centred panel instead of the dark card
+function PBSignup({ quiet }) {
   return (
-    <div className="signup-card">
+    <div className={quiet ? "signup-card signup-quiet" : "signup-card"}>
       <div className="signup-inner">
-        <h3 style={{marginTop:0}}>New chapters, new tools, no spam.</h3>
-        <p>One short email a month with the latest UK ADHD updates, new chapters we've added, and reader-suggested resources. Unsubscribe in one click.</p>
+        <h3 style={{marginTop:0}}>{quiet ? "One short email a month." : "New chapters, new tools, no spam."}</h3>
+        <p>{quiet ? "New chapters, new tools and UK ADHD updates. No spam, and you can unsubscribe in one click." : "One short email a month with the latest UK ADHD updates, new chapters we've added, and reader-suggested resources. Unsubscribe in one click."}</p>
         {/* Brevo subscription form — posts directly to Brevo. The hidden fields
             email_address_check (honeypot) and locale are required by Brevo. */}
         <form
@@ -351,7 +400,7 @@ function PBSignup() {
           rel="noopener"
           className="signup-form"
         >
-          <input type="email" name="EMAIL" placeholder="your@email.com" required aria-label="Email address" />
+          <input type="email" name="EMAIL" placeholder={quiet ? "Your email address" : "your@email.com"} required aria-label="Email address" />
           <input type="text" name="email_address_check" defaultValue="" style={{display:"none"}} tabIndex="-1" autoComplete="off" aria-hidden="true" />
           <input type="hidden" name="locale" value="en" />
           <button type="submit" className="btn btn-primary">Subscribe</button>

@@ -424,6 +424,7 @@ function App() {
             <span>{chapter.id === "intro" ? "Welcome" : chapter.id === "end" ? "End" : chapter.label}</span>
             {readMins >= 5 && <span className="pb-readtime">~{readMins} min</span>}
           </div>
+          {idx === 0 && <a className="pb-help-link" href="/crisis-lines">Get help now</a>}
           <div className="pb-top-actions">
             {idx !== 0 && <button className={`pb-icon-btn ${saved.has(idx) ? "active" : ""}`} onClick={() => toggleSaved(idx)} title={saved.has(idx) ? "Remove bookmark" : "Save this page"} aria-label={saved.has(idx) ? "Remove bookmark for this page" : "Save this page"} aria-pressed={saved.has(idx)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill={saved.has(idx) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
@@ -443,7 +444,7 @@ function App() {
         <div key={idx} style={{"--ch": chapter.color}} className={`pb-page ${direction === "back" ? "back" : ""} ${idx === 0 ? "pb-page-cover" : ""} ${idx > 0 && PAGES[idx - 1] && PAGES[idx - 1].ch !== page.ch ? "pb-first" : ""} ${READING_PAGES.includes(SLUGS[idx]) ? "pb-reading" : ""}`}>
           {page.render(ctx)}
           {PAGE_NOTES[SLUGS[idx]] && <p className="pb-page-note">{PAGE_NOTES[SLUGS[idx]]}</p>}
-          {(SLUGS[idx] === "index.html" || SLUGS[idx] === "fostering-adoption-and-kinship-care.html") && window.PBSignup && <div className="pb-signup-wrap"><window.PBSignup /></div>}
+          {SLUGS[idx] === "fostering-adoption-and-kinship-care.html" && window.PBSignup && <div className="pb-signup-wrap"><window.PBSignup /></div>}
           {idx > 0 && <p className="pb-byline">Written by <a href="/who-made-this">Rich</a>, who has ADHD. This guide is information, not medical advice. <a href="/how-this-guide-is-written">How this guide is written</a> · <a href="/crisis-lines">Need help now?</a></p>}
         </div>
       </main>

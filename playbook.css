@@ -81,7 +81,7 @@ a { color: inherit; }
 .pb-textsize-btn { font-family: var(--font); font-weight: 700; font-size: 14px; }
 
 /* Standing rule: reading text NEVER gets an arbitrary column cap. Applies to every text-bearing tag, not just <p> — <li>, blockquote, dd, etc. all count. Check this rule before adding any max-width to body copy anywhere on the site. */
-.pb-page p, .pb-page li, .pb-page .lede, .pb-page blockquote, .pb-page dd, .cover-hero-facts li { max-width: none !important; }
+.pb-page p, .pb-page li, .pb-page .lede, .pb-page blockquote, .pb-page dd { max-width: none !important; }
 
 /* Progress bar */
 .pb-progress {
@@ -337,7 +337,7 @@ p { margin: 0; text-wrap: pretty; }
 .cover-meta .lbl, .sign-num, .progress-row, .q-opt .lbl, .result-scale, .cl-tab, .tally .lbl, .dd h5,
 .route .label, .route .stat .l, .clinic .name small, .clinic .col .l, .pod-foot, .video-meta .cat,
 .meds-table th, .meds-table td.name small, .meds-table .pill-tag, .help .who, .quote-block .attr,
-.signup-card .eyebrow, .rtc-step, .rtc-preview-head, .rtc-watermark, .loophole-cta-tag, .loophole-hero-meta,
+.signup-card .eyebrow, .rtc-step, .rtc-preview-head, .rtc-watermark, .loophole-hero-meta,
 .loophole-stat-l, .rtc-alert-tag, .route-compare-strip .rc-head, .route-compare-strip .rc-row em {
   text-transform: none !important;
   font-family: var(--font) !important;
@@ -349,8 +349,6 @@ a.pb-nav-btn { text-decoration: none; }
 .pb-byline { max-width: var(--maxw); margin: 40px auto 0; font-size: 14px; line-height: 1.6; color: var(--muted); border-top: 1px solid var(--line-soft); padding-top: 16px; }
 .pb-byline a { color: var(--ink-2); }
 .pb-signup-wrap { margin-top: 32px; }
-/* On the cover the photo and its dark overlay are fixed behind the page; keep the sign-up above them */
-.pb-page-cover .pb-signup-wrap { position: relative; z-index: 2; }
 
 a.pb-drawer-page { text-decoration: none; color: inherit; }
 .pbn-hide { display: none !important; }

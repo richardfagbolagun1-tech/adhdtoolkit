@@ -189,14 +189,14 @@ html[data-textsize="lg"] .pb-stage { zoom: 1.18; }
   padding: 8px 24px;
   border-bottom: 1px solid var(--line-soft);
 }
+/* Chapter headings in the contents: the heading font, 1.25x the page names below them */
 .pb-drawer-chapter h4 {
-  margin: 12px 0 8px;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--muted); font-weight: 500;
-  display: flex; align-items: center; gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 17.5px; line-height: 1.25; letter-spacing: -0.01em;
+  color: var(--ink); font-weight: 700;
+  display: flex; align-items: baseline; gap: 8px;
 }
-.pb-chapter-progress { margin-left: auto; opacity: 0.7; }
-.pb-drawer-chapter h4 .swatch { width: 10px; height: 10px; border-radius: 50%; }
+.pb-chapter-progress { margin-left: auto; font-family: var(--font); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .pb-drawer-page {
   display: block;
   padding: 10px 12px;
@@ -335,7 +335,7 @@ p { margin: 0; text-wrap: pretty; }
 .pb-continue-banner strong { font-weight: 600; }
 
 /* === Normal-case relabel: remove all-caps mono styling site-wide === */
-.pb-chapter-label, .pb-counter, .pb-credit, .pb-drawer-chapter h4, .pb-drawer-page .num, .eyebrow, .chip, .tweaks h5, .theme-btn,
+.pb-chapter-label, .pb-counter, .pb-credit, .pb-drawer-page .num, .eyebrow, .chip, .tweaks h5, .theme-btn,
 .cover-meta .lbl, .sign-num, .progress-row, .q-opt .lbl, .result-scale, .cl-tab, .tally .lbl, .dd h5,
 .route .label, .route .stat .l, .clinic .name small, .clinic .col .l, .pod-foot, .video-meta .cat,
 .meds-table th, .meds-table td.name small, .meds-table .pill-tag, .help .who, .quote-block .attr,

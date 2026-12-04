@@ -480,7 +480,7 @@ function App() {
         <div className="pb-drawer-list">{(drawerOpen || drawerUsed) && <>
           {savedPages.length > 0 && !drawerQuery && (
             <div className="pb-drawer-chapter">
-              <h4><span className="swatch" style={{background: "#FF5A36"}}></span>Saved</h4>
+              <h4>Saved</h4>
               {savedPages.map(p => (
                 <a href={pageUrl(p.idx)} key={p.idx} className={`pb-drawer-page ${p.idx === idx ? "current" : ""}`} aria-current={p.idx === idx ? "page" : undefined}>
                   <span className="num">{p.idx + 1}</span>
@@ -497,7 +497,7 @@ function App() {
             return (
               <div key={ch.id} className="pb-drawer-chapter">
                 <h4>
-                  <span className="swatch" style={{background: ch.color}}></span>{ch.label}
+                  {ch.label}
                   {!drawerQuery && <span className="pb-chapter-progress">{doneCount}/{allPages.length} read</span>}
                 </h4>
                 {pages.map(p => (

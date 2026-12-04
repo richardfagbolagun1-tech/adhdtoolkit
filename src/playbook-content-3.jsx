@@ -302,7 +302,7 @@ function PageCover() {
             <a key={r.href} href={r.href} className="home-route">
               <h3>{r.h}</h3>
               <p>{r.p}</p>
-              <span className="home-route-go">{r.go} &rarr;</span>
+              <span className="home-route-go">{r.go}</span>
             </a>
           ))}
         </div>
@@ -319,9 +319,9 @@ function PageCover() {
         <h2 className="home-h" id="home-quick-h">Something specific on your mind?</h2>
         <div className="home-links">
           {COVER_LINKS.map(l => (
-            <a key={l.href} href={l.href}><span><b>{l.h}</b><span>{l.p}</span></span><i aria-hidden="true">&rarr;</i></a>
+            <a key={l.href} href={l.href}><span><b>{l.h}</b><span>{l.p}</span></span></a>
           ))}
-          <a href="#contents" onClick={openContents}><span><b>Browse the whole guide</b><span>All 10 chapters</span></span><i aria-hidden="true">&rarr;</i></a>
+          <a href="#contents" onClick={openContents}><span><b>Browse the whole guide</b><span>All 10 chapters</span></span></a>
         </div>
       </section>
 
@@ -331,7 +331,7 @@ function PageCover() {
           <h2>The website I wish I'd found when I was younger</h2>
           <p>I'm Rich. I have ADHD, and I made Untangle Your ADHD to help others make sense of theirs.</p>
           <p>I'm not a doctor. This guide brings together information from the NHS, NICE and UK charities, alongside what I've learned living with ADHD. Everything here is free.</p>
-          <a href="/who-made-this" className="home-rich-link">Why I made Untangle &rarr;</a>
+          <a href="/who-made-this" className="home-rich-link">Why I made Untangle</a>
         </div>
       </section>
 
